@@ -1,16 +1,18 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Editor, Rating, Transaction } from '../types';
+import { Editor, Rating, Transaction, User } from '../types';
 
 interface DataContextType {
   editors: Editor[];
   ratings: Rating[];
   transactions: Transaction[];
+  registeredUsers: Partial<User>[];
   addVote: (editorId: string, userId: string) => void;
   addRating: (rating: Rating) => void;
   addTransaction: (tx: Transaction) => void;
   addEditor: (editor: Editor) => void;
   removeEditor: (id: string) => void;
+  trackUser: (user: User) => void;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -26,20 +28,32 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [editors, setEditors] = useState<Editor[]>([]);
   const [ratings, setRatings] = useState<Rating[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [registeredUsers, setRegisteredUsers] = useState<Partial<User>[]>([]);
 
   useEffect(() => {
     const savedEditors = localStorage.getItem('oryn_editors');
     const savedRatings = localStorage.getItem('oryn_ratings');
     const savedTxs = localStorage.getItem('oryn_transactions');
+    const savedUsers = localStorage.getItem('oryn_registered_users');
 
     setEditors(savedEditors ? JSON.parse(savedEditors) : INITIAL_EDITORS);
     setRatings(savedRatings ? JSON.parse(savedRatings) : []);
     setTransactions(savedTxs ? JSON.parse(savedTxs) : []);
+    setRegisteredUsers(savedUsers ? JSON.parse(savedUsers) : []);
   }, []);
 
   const saveEditors = (newEditors: Editor[]) => {
     setEditors(newEditors);
     localStorage.setItem('oryn_editors', JSON.stringify(newEditors));
+  };
+
+  const trackUser = (user: User) => {
+    setRegisteredUsers(prev => {
+      if (prev.find(u => u.id === user.id)) return prev;
+      const newUsers = [...prev, { ...user, lastSeen: Date.now() }];
+      localStorage.setItem('oryn_registered_users', JSON.stringify(newUsers));
+      return newUsers;
+    });
   };
 
   const addVote = (editorId: string, userId: string) => {
@@ -76,8 +90,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <DataContext.Provider value={{ 
-      editors, ratings, transactions, 
-      addVote, addRating, addTransaction, addEditor, removeEditor 
+      editors, ratings, transactions, registeredUsers,
+      addVote, addRating, addTransaction, addEditor, removeEditor, trackUser
     }}>
       {children}
     </DataContext.Provider>

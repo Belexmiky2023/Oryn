@@ -6,8 +6,8 @@ import GlowButton from '../components/GlowButton';
 
 const Admin: React.FC = () => {
   const { user } = useAuth();
-  const { editors, ratings, transactions, removeEditor, addEditor } = useData();
-  const [activeTab, setActiveTab] = useState<'editors' | 'votes' | 'transactions' | 'ratings'>('editors');
+  const { editors, ratings, transactions, registeredUsers, removeEditor, addEditor } = useData();
+  const [activeTab, setActiveTab] = useState<'editors' | 'users' | 'transactions' | 'ratings'>('editors');
   const [newEditorName, setNewEditorName] = useState('');
 
   if (!user?.isAdmin) {
@@ -42,7 +42,7 @@ const Admin: React.FC = () => {
         </div>
 
         <div className="flex gap-2 bg-black p-1 rounded-xl border border-white/5 overflow-x-auto max-w-full">
-          {['editors', 'transactions', 'ratings'].map((tab) => (
+          {['editors', 'users', 'transactions', 'ratings'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as any)}
@@ -88,6 +88,40 @@ const Admin: React.FC = () => {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {activeTab === 'users' && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead>
+                <tr className="border-b border-white/10 text-xs font-bold uppercase text-gray-500 tracking-widest">
+                  <th className="pb-4 px-4">User</th>
+                  <th className="pb-4 px-4">Email</th>
+                  <th className="pb-4 px-4">Role</th>
+                  <th className="pb-4 px-4">Last Active</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {registeredUsers.map((u) => (
+                  <tr key={u.id} className="group hover:bg-white/5 transition-colors">
+                    <td className="py-4 px-4 flex items-center gap-3">
+                      <img src={u.picture} className="w-8 h-8 rounded-full border border-[#39FF14]/30" />
+                      <span className="font-bold uppercase text-sm">{u.name}</span>
+                    </td>
+                    <td className="py-4 px-4 text-sm text-gray-400">{u.email}</td>
+                    <td className="py-4 px-4">
+                       <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded ${u.isAdmin ? 'bg-[#39FF14]/20 text-[#39FF14]' : 'bg-gray-800 text-gray-400'}`}>
+                        {u.isAdmin ? 'Admin' : 'User'}
+                       </span>
+                    </td>
+                    <td className="py-4 px-4 text-xs font-mono text-gray-500">
+                      {new Date((u as any).lastSeen).toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
 
